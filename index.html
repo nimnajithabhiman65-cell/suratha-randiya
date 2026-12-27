@@ -599,7 +599,7 @@
               <i data-lucide="droplets" class="w-6 h-6 text-sky-200"></i>
             </div>
             <div id="water-balance-display" class="mt-3 text-4xl font-bold tabular-nums">0 L</div>
-            <p class="mt-1 text-xs text-sky-100">ලීටර් 1ක මිල: <span id="water-price-display" class="font-semibold">රු. 0</span></p>
+            <p id="water-price-display" class="mt-1.5 text-xs text-sky-50 leading-relaxed font-medium">කඩේ: රු. 5 / 1L • වටේ: රු. 8 / 1L</p>
           </div>
           <div class="mt-5 flex flex-wrap gap-2">
             <button id="btn-water-refill" type="button" class="flex-1 py-2 px-3 rounded-xl bg-white text-sky-700 font-semibold text-xs hover:bg-sky-50 transition">
@@ -794,7 +794,7 @@
       <!-- Nescafe Report -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
-          <h3 class="text-base font-bold text-slate-900 mb-3">RR Cafe විකුණුම් වාර්තාව (දවසට / සතියට / මාසෙට)</h3>
+          <h3 class="text-base font-bold text-slate-900 mb-3">RR Cafe කුලී වාර්තාව (දවසට / සතියට / මාසෙට)</h3>
           <div class="grid grid-cols-3 gap-2.5 mb-4">
             <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
               <div class="text-xs font-semibold text-amber-800">දවසට (අද)</div>
@@ -832,7 +832,7 @@
           </div>
         </div>
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-900 mb-3">RR Cafe විකුණුම් (පසුගිය දින 7)</h3>
+          <h3 class="text-sm font-bold text-slate-900 mb-3">RR Cafe කුලී ආදායම (පසුගිය දින 7)</h3>
           <div class="relative h-64">
             <canvas id="nescafe-chart"></canvas>
           </div>
@@ -841,7 +841,7 @@
 
       <!-- Nescafe Sales Table -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
-        <h3 class="text-base font-bold text-slate-900 mb-3">RR Cafe විකුණුම් ලැයිස්තුව</h3>
+        <h3 class="text-base font-bold text-slate-900 mb-3">RR Cafe කුලී ලැයිස්තුව</h3>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="text-xs text-slate-500 bg-slate-50 border-b border-slate-200">
@@ -1121,7 +1121,9 @@
         nextBillSeq: 1,
         water: {
           balanceLiters: 500,
-          pricePerLiter: 10,
+          pricePerLiter: 5,
+          priceAtShop: 5,
+          priceOnRoute: 8,
           presets: [1, 5, 10, 19, 20]
         },
         waterBottles: [
@@ -1166,6 +1168,9 @@
               if (!Array.isArray(parsed.dispensers)) {
                 parsed.dispensers = defaultState().dispensers;
               }
+              if (typeof parsed.water.priceAtShop !== 'number') parsed.water.priceAtShop = 5;
+              if (typeof parsed.water.priceOnRoute !== 'number') parsed.water.priceOnRoute = 8;
+              parsed.water.pricePerLiter = parsed.water.priceAtShop;
               if (!Array.isArray(parsed.waterBottles)) {
                 parsed.waterBottles = defaultState().waterBottles;
               }
@@ -1212,6 +1217,15 @@
       }
 
       const SYNC_CFG_KEY = 'suratha_randiya_sync_cfg_v1';
+      const DEFAULT_SYNC_CONFIG = {
+        syncId: 'suratha-randiya-main',
+        apiKey: 'AIzaSyAlS6zCHe3OQE6CN1TLoFAfBvkiPvoBij0',
+        authDomain: 'suratha-randiya.firebaseapp.com',
+        projectId: 'suratha-randiya',
+        storageBucket: 'suratha-randiya.firebasestorage.app',
+        messagingSenderId: '78388710150',
+        appId: '1:78388710150:web:733fce493b8727182dac87'
+      };
       let cloudDb = null;
       let cloudDocRef = null;
       let cloudUnsub = null;
@@ -1245,8 +1259,12 @@
       function loadSyncConfig() {
         try {
           const raw = localStorage.getItem(SYNC_CFG_KEY);
-          return raw ? JSON.parse(raw) : null;
-        } catch (e) { return null; }
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+          }
+        } catch (e) {}
+        return DEFAULT_SYNC_CONFIG;
       }
 
       function saveSyncConfig(cfg) {
@@ -1454,6 +1472,7 @@
 
       let currentTab = 'billing';
       let currentPosCat = 'water';
+      let currentWaterMode = 'shop'; // 'shop' (Rs.5) or 'route' (Rs.8)
       let currentPayType = 'cash';
       let currentWaterPeriod = 'all';
       let cart = [];
@@ -1688,15 +1707,27 @@
 
         const area = document.getElementById('pos-product-area');
         if (currentPosCat === 'water') {
+          const shopRate = Number(state.water.priceAtShop) || 5;
+          const routeRate = Number(state.water.priceOnRoute) || 8;
+          const activeRate = currentWaterMode === 'route' ? routeRate : shopRate;
+          const modeLabel = currentWaterMode === 'route' ? 'වටේ' : 'කඩේ';
           const presets = state.water.presets.map(l => `
             <button type="button" data-add-water="${l}" class="p-3.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-left transition">
               <div class="text-lg font-bold text-sky-900 tabular-nums">${l} L</div>
-              <div class="text-xs font-medium text-sky-700">${fmtMoney(l * state.water.pricePerLiter)}</div>
+              <div class="text-xs font-medium text-sky-700">${fmtMoney(l * activeRate)}</div>
             </button>
           `).join('');
           area.innerHTML = `
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-3">
+              <button type="button" id="water-mode-shop" class="py-2 px-2 rounded-lg text-xs font-bold transition ${currentWaterMode === 'shop' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-200'}">
+                🏪 කඩේ මිල (${fmtMoney(shopRate)}/1L)
+              </button>
+              <button type="button" id="water-mode-route" class="py-2 px-2 rounded-lg text-xs font-bold transition ${currentWaterMode === 'route' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-200'}">
+                🚚 වටේ මිල (${fmtMoney(routeRate)}/1L)
+              </button>
+            </div>
             <div class="mb-3 flex items-center justify-between text-xs text-slate-500">
-              <span>ලීටර් 1 = <strong class="text-slate-800">${fmtMoney(state.water.pricePerLiter)}</strong></span>
+              <span>තෝරාගත් මිල (${modeLabel}): <strong class="text-slate-800">${fmtMoney(activeRate)} / 1L</strong></span>
               <span>Balance: <strong class="text-sky-700">${state.water.balanceLiters} L</strong></span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4">${presets}</div>
@@ -1740,16 +1771,28 @@
               </div>
             ` : ''}
           `;
+          document.getElementById('water-mode-shop').addEventListener('click', () => {
+            currentWaterMode = 'shop';
+            renderPosProducts();
+          });
+          document.getElementById('water-mode-route').addEventListener('click', () => {
+            currentWaterMode = 'route';
+            renderPosProducts();
+          });
           area.querySelectorAll('[data-add-water]').forEach(b => {
             b.addEventListener('click', () => {
               const l = Number(b.dataset.addWater);
-              addToCart({ category: 'water', refId: 'water', name: 'වතුර', qty: l, unitPrice: state.water.pricePerLiter, unit: 'L' });
+              const rate = currentWaterMode === 'route' ? (Number(state.water.priceOnRoute) || 8) : (Number(state.water.priceAtShop) || 5);
+              const nm = currentWaterMode === 'route' ? 'වතුර (වටේ)' : 'වතුර (කඩේ)';
+              addToCart({ category: 'water', refId: 'water_' + currentWaterMode, name: nm, qty: l, unitPrice: rate, unit: 'L' });
             });
           });
           document.getElementById('btn-add-custom-water').addEventListener('click', () => {
             const l = Number(document.getElementById('custom-water-liters').value);
             if (!l || l <= 0) return showToast('නිවැරදි ලීටර් ගණනක් දාන්න', 'error');
-            addToCart({ category: 'water', refId: 'water', name: 'වතුර', qty: l, unitPrice: state.water.pricePerLiter, unit: 'L' });
+            const rate = currentWaterMode === 'route' ? (Number(state.water.priceOnRoute) || 8) : (Number(state.water.priceAtShop) || 5);
+            const nm = currentWaterMode === 'route' ? 'වතුර (වටේ)' : 'වතුර (කඩේ)';
+            addToCart({ category: 'water', refId: 'water_' + currentWaterMode, name: nm, qty: l, unitPrice: rate, unit: 'L' });
           });
           area.querySelectorAll('[data-add-bottle]').forEach(b => {
             b.addEventListener('click', () => {
@@ -1801,8 +1844,8 @@
           `;
           area.innerHTML = `
             <div class="space-y-3">
-              ${rentals.length ? `<div><div class="text-xs font-semibold text-teal-800 mb-2">මැෂින් කුලියට දීම</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${rentals.map(n => renderNesBtn(n, true)).join('')}</div></div>` : ''}
-              ${packets.length ? `<div><div class="text-xs font-semibold text-amber-900 mb-2">තේ / කෝපි පැකට්</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${packets.map(n => renderNesBtn(n, false)).join('')}</div></div>` : ''}
+              ${rentals.length ? `<div><div class="text-xs font-semibold text-teal-800 mb-2">RR Cafe මැෂින් කුලියට දීම (Rent)</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${rentals.map(n => renderNesBtn(n, true)).join('')}</div></div>` : ''}
+              ${packets.length ? `<div><div class="text-xs font-semibold text-amber-900 mb-2">කුලියත් එක්ක දෙන තේ / කෝපි පැකට්</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${packets.map(n => renderNesBtn(n, false)).join('')}</div></div>` : ''}
             </div>
           `;
           area.querySelectorAll('[data-add-nes]').forEach(b => {
@@ -2521,7 +2564,7 @@
 
       function renderWaterTab() {
         document.getElementById('water-balance-display').textContent = `${state.water.balanceLiters} L`;
-        document.getElementById('water-price-display').textContent = fmtMoney(state.water.pricePerLiter);
+        document.getElementById('water-price-display').textContent = `කඩේ: ${fmtMoney(state.water.priceAtShop || 5)} / 1L • වටේ: ${fmtMoney(state.water.priceOnRoute || 8)} / 1L`;
 
         ['day', 'week', 'month'].forEach(p => {
           const rows = getCategoryRows('water', p);
@@ -2967,7 +3010,7 @@
               </div>
               <div class="mt-1.5 space-y-0.5 text-[11px] tabular-nums">
                 ${Number(n.costPrice) > 0 ? `<div class="text-slate-500">වැටෙන ගාණ: <span class="font-semibold text-slate-700">${fmtMoney(n.costPrice)}</span></div>` : ''}
-                <div class="${isRental ? 'text-teal-800' : 'text-amber-900'} font-semibold">විකුණන ගාණ: ${fmtMoney(n.price)}${isRental ? ' / කුලිය' : ''}</div>
+                <div class="${isRental ? 'text-teal-800' : 'text-amber-900'} font-semibold">${isRental ? 'කුලී ගාණ (Rent): ' : 'ගාණ (පැකට්): '}${fmtMoney(n.price)}</div>
                 <div class="text-emerald-700 font-bold">ලාභය: ${fmtMoney((Number(n.price) || 0) - (Number(n.costPrice) || 0))}</div>
               </div>
               ${isRental ? `
@@ -3199,7 +3242,7 @@
             <td class="px-3 py-2 text-right font-bold tabular-nums">${fmtMoney(r.item.subtotal)}</td>
             <td class="px-3 py-2 text-right font-bold text-emerald-700 tabular-nums">${fmtMoney(itemProfit(r.item))}</td>
           </tr>
-        `).join('') : `<tr><td colspan="8" class="text-center py-6 text-xs text-slate-400">RR Cafe විකුණුම් නොමැත</td></tr>`;
+        `).join('') : `<tr><td colspan="8" class="text-center py-6 text-xs text-slate-400">RR Cafe කුලී වාර්තා නොමැත</td></tr>`;
         if (window.lucide) lucide.createIcons();
       }
 
@@ -3779,9 +3822,15 @@
 
       document.getElementById('btn-water-settings').addEventListener('click', () => {
         openFormModal('වතුර මිල සහ Balance සංස්කරණය', `
-          <div>
-            <label class="block text-xs text-slate-600 mb-1">ලීටර් 1ක මිල (රු.)</label>
-            <input name="price" type="number" min="0" step="any" value="${state.water.pricePerLiter}" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none tabular-nums" required />
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">🏪 කඩේ මිල (1L / රු.)</label>
+              <input name="priceAtShop" type="number" min="0" step="any" value="${state.water.priceAtShop ?? 5}" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none tabular-nums" required />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-600 mb-1">🚚 වටේ මිල (1L / රු.)</label>
+              <input name="priceOnRoute" type="number" min="0" step="any" value="${state.water.priceOnRoute ?? 8}" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none tabular-nums" required />
+            </div>
           </div>
           <div>
             <label class="block text-xs text-slate-600 mb-1">වත්මන් Balance (L)</label>
@@ -3789,7 +3838,9 @@
           </div>
           <button type="submit" class="w-full py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold">සේව් කරන්න</button>
         `, (fd) => {
-          state.water.pricePerLiter = Number(fd.get('price'));
+          state.water.priceAtShop = Number(fd.get('priceAtShop'));
+          state.water.priceOnRoute = Number(fd.get('priceOnRoute'));
+          state.water.pricePerLiter = state.water.priceAtShop;
           state.water.balanceLiters = Number(fd.get('bal'));
           saveState();
           showToast('වතුර විස්තර සේව් වුණා');
