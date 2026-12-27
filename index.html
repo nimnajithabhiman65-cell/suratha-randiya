@@ -226,7 +226,7 @@
           <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
             <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-xs">
               <div class="flex items-center gap-1.5 text-xs text-sky-700 font-medium">
-                <i data-lucide="droplets" class="w-3.5 h-3.5"></i> වතුර Balance
+                <i data-lucide="droplets" class="w-3.5 h-3.5"></i> වටේ ටැංකිය
               </div>
               <div id="quick-water-bal" class="mt-1 text-base sm:text-lg font-bold text-slate-900 tabular-nums">0 L</div>
             </div>
@@ -595,15 +595,15 @@
         <div class="bg-gradient-to-br from-sky-600 to-cyan-600 text-white rounded-2xl p-5 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-sky-100">වතුර ලීටර් Balance</span>
+              <span class="text-sm font-medium text-sky-100">🚚 වටේ ටැංකියේ Balance</span>
               <i data-lucide="droplets" class="w-6 h-6 text-sky-200"></i>
             </div>
             <div id="water-balance-display" class="mt-3 text-4xl font-bold tabular-nums">0 L</div>
-            <p id="water-price-display" class="mt-1.5 text-xs text-sky-50 leading-relaxed font-medium">කඩේ: රු. 5 / 1L • වටේ: රු. 8 / 1L</p>
+            <p id="water-price-display" class="mt-1.5 text-xs text-sky-50 leading-relaxed font-medium">කඩේ: රු. 5 / 1L (අසීමිතයි) • වටේ: රු. 8 / 1L</p>
           </div>
           <div class="mt-5 flex flex-wrap gap-2">
             <button id="btn-water-refill" type="button" class="flex-1 py-2 px-3 rounded-xl bg-white text-sky-700 font-semibold text-xs hover:bg-sky-50 transition">
-              + ලීටර් එකතු කරන්න
+              + ටැංකියට පුරවන්න
             </button>
             <button id="btn-water-settings" type="button" class="py-2 px-3 rounded-xl bg-sky-700/60 text-white font-semibold text-xs hover:bg-sky-700 transition">
               මිල / සංස්කරණය
@@ -1120,41 +1120,44 @@
       const defaultState = () => ({
         nextBillSeq: 1,
         water: {
-          balanceLiters: 500,
+          balanceLiters: 490,
           pricePerLiter: 5,
           priceAtShop: 5,
           priceOnRoute: 8,
           presets: [1, 5, 10, 19, 20]
         },
         waterBottles: [
-          { id: 'bot_500ml', name: '500ml වතුර බෝතලය', price: 100, stock: 48 },
-          { id: 'bot_1l', name: '1L වතුර බෝතලය', price: 150, stock: 36 },
-          { id: 'bot_1_5l', name: '1.5L වතුර බෝතලය', price: 200, stock: 24 },
-          { id: 'bot_5l', name: '5L වතුර බෝතලය', price: 450, stock: 12 }
+          { id: 'bot_500ml', name: '500ml වතුර බෝතලය', price: 50, stock: 500 },
+          { id: 'bot_1l', name: '1L වතුර බෝතලය', price: 80, stock: 500 },
+          { id: 'bot_1_5l', name: '1.5L වතුර බෝතලය', price: 150, stock: 500 },
+          { id: 'bot_5l', name: '5L වතුර බෝතලය', price: 250, stock: 500 },
+          { id: 'bot_1798111285361', name: '10L', price: 1000, stock: 500 },
+          { id: 'bot_1798111304241', name: '20L', price: 1650, stock: 500 }
         ],
         dispensers: [
-          { id: 'disp_tabletop', name: 'Table Top Dispenser (බෝතල් දාන)', price: 2800, stock: 5 },
-          { id: 'disp_hotcool', name: 'Hot & Cool Dispenser', price: 28500, stock: 2 }
+          { id: 'disp_tabletop', name: 'Hand pump dispenser', price: 1800, stock: 15 },
+          { id: 'disp_hotcool', name: 'Electric pump Dispenser', price: 1500, stock: 5 }
         ],
         shopName: 'සුරත රන්දිය',
         users: [
-          { id: 'u_admin', name: 'Admin (හිමිකරු)', pin: '', role: 'admin', mustSetPassword: true },
+          { id: 'u_admin', name: 'Admin (හිමිකරු)', pin: '1616', role: 'admin', mustSetPassword: false },
           { id: 'u_staff1', name: 'Staff 1', pin: '', role: 'staff', mustSetPassword: true },
           { id: 'u_staff2', name: 'Staff 2', pin: '', role: 'staff', mustSetPassword: true }
         ],
         customTabs: [],
         purchases: [],
         gas: [
-          { id: 'gas_litro_12_5', name: 'Litro 12.5kg', brand: 'Litro', size: '12.5kg', price: 3750, filled: 10, empty: 2 },
-          { id: 'gas_litro_5', name: 'Litro 5kg', brand: 'Litro', size: '5kg', price: 1500, filled: 6, empty: 1 },
-          { id: 'gas_litro_2_3', name: 'Litro 2.3kg', brand: 'Litro', size: '2.3kg', price: 700, filled: 5, empty: 0 },
-          { id: 'gas_laugfs_12_5', name: 'LAUGFS 12.5kg', brand: 'LAUGFS', size: '12.5kg', price: 3800, filled: 6, empty: 1 },
-          { id: 'gas_laugfs_5', name: 'LAUGFS 5kg', brand: 'LAUGFS', size: '5kg', price: 1520, filled: 4, empty: 0 }
+          { id: 'gas_litro_12_5', name: 'Litro 12.5kg', brand: 'Litro', size: '12.5kg', price: 4500, filled: 1, empty: 61 },
+          { id: 'gas_litro_5', name: 'Litro 5kg', brand: 'Litro', size: '5kg', price: 1880, filled: 1, empty: 13 },
+          { id: 'gas_litro_2_3', name: 'Litro 2.3kg', brand: 'Litro', size: '2.3kg', price: 900, filled: 0, empty: 10 },
+          { id: 'gas_laugfs_12_5', name: 'LAUGFS 12.5kg', brand: 'LAUGFS', size: '12.5kg', price: 3800, filled: 0, empty: 3 },
+          { id: 'gas_laugfs_5', name: 'LAUGFS 5kg', brand: 'LAUGFS', size: '5kg', price: 1520, filled: 0, empty: 0 }
         ],
         nescafe: [
-          { id: 'nes_machine', name: 'නෙස්කැෆේ මැෂිම (කුලියට)', itemType: 'rental', unit: 'මැෂින්', costPrice: 0, price: 2500, stock: 3, rented: 0 },
-          { id: 'nes_tea_pkt', name: 'තේ පැකට් (Tea Packet)', itemType: 'packet', unit: 'පැකට්', costPrice: 950, price: 1200, stock: 25 },
-          { id: 'nes_coffee_pkt', name: 'කෝපි පැකට් (Coffee Packet)', itemType: 'packet', unit: 'පැකට්', costPrice: 1200, price: 1500, stock: 20 }
+          { id: 'nes_machine', name: 'නෙස්කැෆේ මැෂිම (කුලියට)', itemType: 'rental', unit: 'මැෂින්', costPrice: 0, price: 1500, stock: 2, rented: 0 },
+          { id: 'nes_tea_pkt', name: 'තේ පැකට් (Tea Packet)', itemType: 'packet', unit: 'පැකට්', costPrice: 1850, price: 2300, stock: 18, rented: 0 },
+          { id: 'nes_coffee_pkt', name: 'කෝපි පැකට් (Coffee Packet)', itemType: 'packet', unit: 'පැකට්', costPrice: 1850, price: 2500, stock: 18, rented: 0 },
+          { id: 'nes_1798111163424', name: 'කෝප්ප 50', itemType: 'packet', unit: 'කෝප්ප', costPrice: 205, price: 350, stock: 20, rented: 0 }
         ],
         bills: []
       });
@@ -1728,7 +1731,7 @@
             </div>
             <div class="mb-3 flex items-center justify-between text-xs text-slate-500">
               <span>තෝරාගත් මිල (${modeLabel}): <strong class="text-slate-800">${fmtMoney(activeRate)} / 1L</strong></span>
-              <span>Balance: <strong class="text-sky-700">${state.water.balanceLiters} L</strong></span>
+              <span>${currentWaterMode === 'route' ? `වටේ ටැංකිය: <strong class="text-indigo-700">${state.water.balanceLiters} L</strong>` : `<strong class="text-emerald-700">අසීමිතයි</strong> (ටැංකියෙන් අඩු නොවේ)`}</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4">${presets}</div>
             <div class="flex items-end gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 mb-4">
@@ -2032,7 +2035,7 @@
             } else if (c.isBottle) {
               const bt = (state.waterBottles || []).find(x => x.id === c.refId);
               if (bt) bt.stock = Math.max(0, Number(bt.stock) - Number(c.qty));
-            } else {
+            } else if (c.refId === 'water_route') {
               state.water.balanceLiters = Math.max(0, Number((state.water.balanceLiters - c.qty).toFixed(2)));
             }
           } else if (c.category === 'gas') {
@@ -2270,7 +2273,7 @@
               } else if (it.isBottle) {
                 const bt = (state.waterBottles || []).find(x => x.id === it.refId);
                 if (bt) bt.stock += it.qty;
-              } else {
+              } else if (it.refId === 'water_route') {
                 state.water.balanceLiters = Number((state.water.balanceLiters + it.qty).toFixed(2));
               }
             }
@@ -2564,7 +2567,7 @@
 
       function renderWaterTab() {
         document.getElementById('water-balance-display').textContent = `${state.water.balanceLiters} L`;
-        document.getElementById('water-price-display').textContent = `කඩේ: ${fmtMoney(state.water.priceAtShop || 5)} / 1L • වටේ: ${fmtMoney(state.water.priceOnRoute || 8)} / 1L`;
+        document.getElementById('water-price-display').textContent = `කඩේ: ${fmtMoney(state.water.priceAtShop || 5)} / 1L (අසීමිතයි) • වටේ: ${fmtMoney(state.water.priceOnRoute || 8)} / 1L`;
 
         ['day', 'week', 'month'].forEach(p => {
           const rows = getCategoryRows('water', p);
@@ -3803,9 +3806,9 @@
 
       // Water controls
       document.getElementById('btn-water-refill').addEventListener('click', () => {
-        openFormModal('වතුර ලීටර් එකතු කරන්න', `
+        openFormModal('🚚 වටේ ටැංකියට වතුර පුරවන්න', `
           <div>
-            <label class="block text-xs text-slate-600 mb-1">එකතු කරන ලීටර් ගණන (L)</label>
+            <label class="block text-xs text-slate-600 mb-1">ටැංකියට පුරවන ලීටර් ගණන (L)</label>
             <input name="liters" type="number" min="1" step="any" value="100" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none tabular-nums" required />
           </div>
           <button type="submit" class="w-full py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold">එකතු කරන්න</button>
@@ -3814,14 +3817,14 @@
           if (l > 0) {
             state.water.balanceLiters = Number((state.water.balanceLiters + l).toFixed(2));
             saveState();
-            showToast(`වතුර +${l}L එකතු වුණා`);
+            showToast(`වටේ ටැංකියට +${l}L පිරවුණා`);
             renderWaterTab();
           }
         });
       });
 
       document.getElementById('btn-water-settings').addEventListener('click', () => {
-        openFormModal('වතුර මිල සහ Balance සංස්කරණය', `
+        openFormModal('වතුර මිල සහ වටේ ටැංකිය සංස්කරණය', `
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-xs text-slate-600 mb-1">🏪 කඩේ මිල (1L / රු.)</label>
@@ -3833,7 +3836,7 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">වත්මන් Balance (L)</label>
+            <label class="block text-xs text-slate-600 mb-1">🚚 වටේ ටැංකියේ වත්මන් Balance (L)</label>
             <input name="bal" type="number" min="0" step="any" value="${state.water.balanceLiters}" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none tabular-nums" required />
           </div>
           <button type="submit" class="w-full py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold">සේව් කරන්න</button>
